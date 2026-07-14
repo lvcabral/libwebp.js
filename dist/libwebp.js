@@ -1521,8 +1521,12 @@
         oc(a, g, e, f);
         Fc(r, q, m, n, l);
         zc(h, c, c + g, m, n, k);
-        d -= g;
-        e += g * a.c;
+        d -= g; // Advance the SOURCE ROW OFFSET (f), not the source array reference (e). oc() reads its
+        // source as e[f]; the original `e += g*a.c` mutated the array reference into a number, so on
+        // the 2nd+ chunk of a >16-row emit e[f] became undefined and the rows decoded as zero — the
+        // dropped bottom rows of images whose VP8L flush spans a 16-row boundary.
+
+        f += g * a.c;
         c += g;
       }
 
